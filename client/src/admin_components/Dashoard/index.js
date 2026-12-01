@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'; // Assuming you're using React Router
 import Sidebar from '../Sidebar';
+import API_BASE_URL from '../../config/api';
 
 function Dashboard() {
   const [complaints, setComplaints] = useState(0);
@@ -21,7 +22,7 @@ function Dashboard() {
       history('/login');
     } else {
       // Fetch complaints
-      fetch('http://localhost:5100/api/complaints')
+      fetch(`${API_BASE_URL}/api/complaints`)
         .then((response) => response.json())
         .then((data) => {
           setComplaints(data.length);
@@ -31,7 +32,7 @@ function Dashboard() {
         });
 
       // Fetch users
-      fetch('http://localhost:5100/api/users')
+      fetch(`${API_BASE_URL}/api/users`)
         .then((response) => response.json())
         .then((data) => {
           const customerCount = data.filter((user) => user.type === 'user').length;

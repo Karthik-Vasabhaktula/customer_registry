@@ -1,24 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { useHistory, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../Sidebar';
+import API_BASE_URL from '../../config/api';
 
 const AdminAgents = () => {
   const [agents, setAgents] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
 
   const history = useNavigate();
 
   useEffect(() => {
-    fetch('http://localhost:5100/api/users')
+    fetch(`${API_BASE_URL}/api/users`)
       .then((response) => response.json())
       .then((data) => {
         const agentList = data.filter((user) => user.type === 'agent');
         setAgents(agentList);
-        setIsLoading(false);
       })
       .catch((error) => {
         console.error('Error fetching agents:', error);
-        setIsLoading(false);
       });
   }, [history]);
 

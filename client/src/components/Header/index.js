@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookies';
 import User from '../User/index.js';
 import Agent from '../Agent/index.js';
@@ -7,30 +7,30 @@ import Admin from '../Admin/index.js';
 
 const Header = () => {
     const [head, setHead] = useState('');
-    const token = Cookies.getItem("jwtToken");
-    const adminToken = localStorage.getItem("adminJwtToken");
-    const agentToken = localStorage.getItem('agentToken')
+    const location = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
+        const adminToken = localStorage.getItem("adminJwtToken");
+        const agentToken = localStorage.getItem('agentToken');
         if (adminToken) {
             setHead('Admin');
         } else if (agentToken) {
             setHead('Agent');
+        } else {
+            setHead('');
         }
-    }, [adminToken, agentToken]);
-
-    const navigate = useNavigate();
-
-    const onDeleteNotifications = () => {
-        console.log("Deleted")
-    }
+    }, [location]);
 
     const onLogout = () => {
-        Cookies.removeItem('adminJwtToken');
         const res = window.confirm("Are you sure you want to log out?");
         if (res) {
             localStorage.clear();
+            Cookies.removeItem('adminJwtToken');
             Cookies.removeItem('jwtToken');
+            Cookies.removeItem('userId');
+            Cookies.removeItem('userName');
+            setHead('');
             navigate('/login');
         }
     };

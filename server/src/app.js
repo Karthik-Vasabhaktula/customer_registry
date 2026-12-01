@@ -8,8 +8,22 @@ const port = process.env.PORT || 5100;
 // DB Connect
 connectDB();
 
-app.use(cors());
+const corsOptions = {
+  origin: process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.split(",").map((url) => url.trim())
+    : "*",
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({ status: "ok", message: "Customer Registry API is running" });
+});
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // Routes
 app.use("/api/auth", require("./routes/authRoutes"));

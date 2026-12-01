@@ -3,6 +3,7 @@ import Cookies from "js-cookie";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 // Styled components for the card
 const Card = styled.div`
@@ -29,17 +30,17 @@ const AgentDashboard = () => {
   const id = Cookies.get('userId');
 
   useEffect(() => {
+    if (!id) return;
+    const getData = async () => {
+      try {
+        const response = await axios.get(`${API_BASE_URL}/api/agents/${id}`);
+        setData(response.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
     getData();
   }, [id]);
-
-  const getData = async () => {
-    try {
-      const response = await axios.get(`http://localhost:5100/api/agents/${id}`);
-      setData(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }
 
   return (
     <div className="container" style={{marginTop:'10vh'}}>

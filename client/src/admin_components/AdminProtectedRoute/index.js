@@ -1,18 +1,16 @@
 import React, { useEffect } from 'react';
-import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
 
 const AdminProtectedRoute = (props) => {
-    const { Component } = props
-    const navigate = useNavigate()
+    const { Component } = props;
+    const navigate = useNavigate();
     useEffect(() => {
-        const adminToken = localStorage.getItem('adminJwtToken')
+        const adminToken = localStorage.getItem('adminJwtToken');
         if (!adminToken) {
-            navigate('/login')
+            navigate('/login');
         }
-    })
-    return <Component />
-
+    }, [navigate]);
+    return <Component />;
 };
 
 export default AdminProtectedRoute;

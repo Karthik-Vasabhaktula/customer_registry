@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import styled from "styled-components";
+import API_BASE_URL from "../../config/api";
 
 // Styled components
 const UserListContainer = styled.div`
@@ -31,7 +32,7 @@ const Users = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:5100/api/users")
+      .get(`${API_BASE_URL}/api/users`)
       .then((response) => {
         setUsers(response.data);
       })

@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../Sidebar';
+import API_BASE_URL from '../../config/api';
 
 const Customers = () => {
   const [customers, setCustomers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:5100/api/users')
+    fetch(`${API_BASE_URL}/api/users`)
       .then((response) => response.json())
       .then((data) => {
         const userCustomers = data.filter((user) => user.type === 'user');

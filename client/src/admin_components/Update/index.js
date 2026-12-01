@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom'; // Import useParams to get the product ID from the URL
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 // Styled components (you can adjust styles as needed)
 const Container = styled.div`
@@ -76,7 +77,7 @@ const UpdateProduct = () => {
 
   useEffect(() => {
     // Fetch the existing product data
-    axios.get(`http://localhost:5100/products/${id}`)
+    axios.get(`${API_BASE_URL}/products/${id}`)
       .then((response) => {
         // Populate the form with the existing product data
         setFormData(response.data);
@@ -96,7 +97,7 @@ const UpdateProduct = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put(`http://localhost:5100/products/${id}`, formData);
+      const response = await axios.put(`${API_BASE_URL}/products/${id}`, formData);
 
       console.log('Product updated:', response.data);
       navigate('/admin/all-products')

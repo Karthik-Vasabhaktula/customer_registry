@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Cookies from 'js-cookies';
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 // Styled components
 const Container = styled.div`
@@ -36,7 +37,7 @@ const History = () => {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5100/my-orders/${userId}`)
+      .get(`${API_BASE_URL}/my-orders/${userId}`)
       .then((response) => {
         // Assuming response.data is an array of orders
         setOrders(response.data);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 // Styled components
 const Container = styled.div`
@@ -79,7 +80,7 @@ const AddCategory = () => {
         return alert('Category is required');
       }
 
-      const response = await axios.post('http://localhost:5100/api/categories', {
+      const response = await axios.post(`${API_BASE_URL}/api/categories`, {
         category,
         description,
       });

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import {BsFillSendFill} from 'react-icons/bs'
 import { useParams } from 'react-router-dom';
+import API_BASE_URL from '../../config/api';
 
 // Styled components
 const Container = styled.div`
@@ -168,63 +169,58 @@ const Chat = () => {
   const userId = Cookies.get('userId')
   const { id } = useParams();
 
+  const getMessages = React.useCallback(async () => {
+    if (!userId || !id) return;
+    try {
+      const response = await axios.get(`${API_BASE_URL}/api/messages/${userId}/${id}`);
+      setMessages(response.data);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+    }
+  }, [userId, id]);
+
   useEffect(() => {
-    
-    getAgentData()
+    const getUserDetails = async () => {
+      if (!id) return;
+      try {
+        const response = await axios.get(`${API_BASE_URL}/api/users/${id}`);
+        setUser(response.data);
+      } catch (error) {
+        console.error('Error fetching user details:', error);
+      }
+    };
+
+    const getAgentData = async () => {
+      if (!id) return;
+      try {
+        const response = await axios.get(`${API_BASE_URL}/api/complaints/agent/${id}`);
+        setTotal(response.data);
+        setSolved(response.data.filter((item) => item.status === "solved"));
+        setPending(response.data.filter((item) => item.status === 'pending'));
+      } catch (error) {
+        console.error('Error fetching agent complaint stats:', error);
+      }
+    };
+
+    getAgentData();
     getMessages();
     getUserDetails();
-  }, []);
-
-const getMessages = async () => {
-  try {
-    const response = await axios.get(`http://localhost:5100/api/messages/${userId}/${id}`);
-    const updated = response.data.slice().reverse();
-    setMessages(updated);
-  } catch (error) {
-    console.error("Error fetching messages:", error);
-  }
-};
-
-
-  const getUserDetails = async () => {
-    try {
-      
-      const response = await axios.get(`http://localhost:5100/api/users/${id}`);
-      setUser(response.data);
-    } catch (error) {
-      console.error('Error fetching user details:', error);
-      // Handle the error, e.g., show an error message to the user
-    }
-  };
-
-  const getAgentData = async () => {
-    try{
-        const response = await axios.get(`http://localhost:5100/api/complaints/agent/${userId}`)
-        setTotal(response.data)
-        const solved = response.data.filter((item) => item.status === "solved")
-        const pending = response.data.filter((item) => item.status === 'pending')
-        setSolved(solved)
-        setPending(pending)
-    } catch (error){
-        console.error('Error fetching user details:', error);
-    }
-  }
-
+  }, [id, getMessages]);
 
   const sendComment = async (receiverId, message) => {
+    if (!message || !message.trim() || !receiverId) return;
     const data = {
-        senderId:userId,
-        receiverId,
-        content:message
-    }
+      senderId: userId,
+      receiverId,
+      content: message.trim()
+    };
 
-    try{
-        const response = await axios.post(`http://localhost:5100/api/messages`, data)
-        getMessages()
-    }catch(e){
-        console.log(e)
+    try {
+      await axios.post(`${API_BASE_URL}/api/messages`, data);
+      getMessages();
+    } catch (e) {
+      console.log(e);
     }
-
   };
 
   const formatTimestamp = (timestamp) => {

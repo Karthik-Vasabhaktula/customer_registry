@@ -1,6 +1,7 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import React, { useEffect, useState } from 'react';
+import API_BASE_URL from '../../config/api';
 
 const MyComplaints = () => {
   const [complaints, setComplaints] = useState([]);
@@ -8,17 +9,17 @@ const MyComplaints = () => {
   const userId = Cookies.get('userId');
 
   useEffect(() => {
+    if (!userId) return;
+    const getComplaintsData = async () => {
+      try {
+        const response = await axios.get(`${API_BASE_URL}/api/complaints/customer/${userId}`);
+        setComplaints(response.data);
+      } catch (e) {
+        console.log(e);
+      }
+    };
     getComplaintsData();
   }, [userId]);
-
-  const getComplaintsData = async () => {
-    try {
-      const response = await axios.get(`http://localhost:5100/api/complaints/customer/${userId}`);
-      setComplaints(response.data);
-    } catch (e) {
-      console.log(e);
-    }
-  };
 
   return (
     <div className="container" style={{marginTop:'12vh'}}>

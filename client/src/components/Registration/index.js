@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Container, Form, Button, Card } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
+import API_BASE_URL from '../../config/api';
 
 const commonFields = [
     { controlId: "firstname", label: "firstname", type: "text" },
@@ -27,7 +28,7 @@ const Registration = () => {
         e.preventDefault();
         
         try {
-            const response = await fetch('http://localhost:5100/api/auth/register', {
+            const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -44,7 +45,7 @@ const Registration = () => {
                 alert('Registration failed');
             }
         } catch (error) {
-            alert('Error during registration:', error);
+            alert('Error during registration: ' + error.message);
         }
     };
 

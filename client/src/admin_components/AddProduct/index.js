@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 // Styled components
 const Container = styled.div`
@@ -90,7 +91,7 @@ const AddProduct = () => {
   
   useEffect(() => {
     // Fetch available categories from your API
-    axios.get('http://localhost:5100/api/categories')
+    axios.get(`${API_BASE_URL}/api/categories`)
       .then((response) => {
         setCategories(response.data);
       })
@@ -113,7 +114,7 @@ const AddProduct = () => {
         return alert('Please fill in all required fields');
       }
 
-      const response = await axios.post('http://localhost:5100/add-products', {
+      const response = await axios.post(`${API_BASE_URL}/add-products`, {
         productname,
         description,
         price,

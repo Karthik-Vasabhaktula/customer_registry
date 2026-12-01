@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Container, Form, Button, Card } from 'react-bootstrap';
 import { Link, useNavigate, } from 'react-router-dom';
 import Cookies from 'js-cookies'
+import API_BASE_URL from '../../config/api';
 
 const commonFields = [
     { controlId: 'email', label: 'Email', type: 'email' },
@@ -23,7 +24,7 @@ const Login = () => {
         if (token) {
             navigate('/'); // Redirect to home if token exists
         } else if (adminToken) {
-            navigate('/admin/all-products'); // Redirect to admin if an admin token exists
+            navigate('/admin/dashboard'); // Redirect to admin if an admin token exists
         }else if (agentToken){
             navigate('/agent/dashboard')
         }
@@ -69,7 +70,7 @@ const Login = () => {
 const handleSubmit = async (e) => {
   e.preventDefault();
   try {
-    const response = await fetch('http://localhost:5100/api/auth/login', {
+    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

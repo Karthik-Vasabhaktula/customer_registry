@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useHistory, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import Sidebar from '../Sidebar';
+import API_BASE_URL from '../../config/api';
 
 // Styled components
 const MainContainer = styled.div`
   display:flex;
-`;
-
-const LoaderContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
 `;
 
 const AdminContent = styled.div`
@@ -60,32 +54,32 @@ const SelectAgentContainer = styled.div`
 const Complaints = () => {
   const [complaints, setComplaints] = useState([]);
   const [agents, setAgents] = useState([]);
-  const [selectedAgent, setSelectedAgent] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [selectedAgents, setSelectedAgents] = useState({});
+  const [editingId, setEditingId] = useState(null);
+  const [draftStatus, setDraftStatus] = useState('pending');
 
   const history = useNavigate();
+
+  const fetchComplaints = () => {
+    fetch(`${API_BASE_URL}/api/complaints`)
+      .then((response) => response.json())
+      .then((data) => {
+        setComplaints(data);
+      })
+      .catch((error) => {
+        console.error('Error fetching complaints:', error);
+      });
+  };
 
   useEffect(() => {
     const token = localStorage.getItem('adminJwtToken');
     if (!token) {
       history('/login');
     } else {
-      setIsLoading(true);
-
-      // Fetch complaints
-      fetch('http://localhost:5100/api/complaints')
-        .then((response) => response.json())
-        .then((data) => {
-          setComplaints(data);
-          setIsLoading(false);
-        })
-        .catch((error) => {
-          console.error('Error fetching complaints:', error);
-          setIsLoading(false);
-        });
+      fetchComplaints();
 
       // Fetch agents
-      fetch('http://localhost:5100/api/users')
+      fetch(`${API_BASE_URL}/api/users`)
         .then((response) => response.json())
         .then((data) => {
           const agentList = data.filter((user) => user.type === 'agent');
@@ -98,8 +92,7 @@ const Complaints = () => {
   }, [history]);
 
   const onSubmitStatus = (id, status) => {
-    setIsLoading(true);
-    fetch(`http://localhost:5100/api/complaints/${id}/update-status`, {
+    fetch(`${API_BASE_URL}/api/complaints/${id}/update-status`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -108,45 +101,48 @@ const Complaints = () => {
     })
       .then((response) => response.json())
       .then(() => {
-        // Refresh complaints after status update
-        fetch('http://localhost:5100/api/complaints')
-          .then((response) => response.json())
-          .then((data) => {
-            setComplaints(data);
-            setIsLoading(false);
-          });
+        setEditingId(null);
+        fetchComplaints();
       })
       .catch((error) => {
         console.error('Error updating status:', error);
-        setIsLoading(false);
       });
   };
 
   const onAssign = (customerId, complaintId, selectedAgentId) => {
+    if (!selectedAgentId) {
+      alert('Please select an agent');
+      return;
+    }
+
     const details = {
       customerId,
       complaintId,
       agentId: selectedAgentId,
     };
-    setIsLoading(true);
 
-    fetch(`http://localhost:5100/api/agents`, {
+    fetch(`${API_BASE_URL}/api/agents`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(details),
     })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to assign complaint');
+        }
+        return response.json();
+      })
       .then(() => {
-        setIsLoading(false);
         alert('Complaint Assigned Successfully!');
+        setSelectedAgents((prev) => ({ ...prev, [complaintId]: '' }));
+        fetchComplaints();
       })
       .catch((error) => {
         console.error('Error assigning complaint:', error);
-        setIsLoading(false);
+        alert('Error assigning complaint');
       });
-
-    setSelectedAgent('');
   };
 
   return (
@@ -193,7 +189,7 @@ const Complaints = () => {
                           })}
                         </CardText>
                         <StatusButtons>
-                          {!complaint.showDropdown && (
+                          {editingId !== complaint._id && (
                             <>
                               <CardText>
                                 <span style={{ fontWeight: 'bold', fontSize: '20px' }}>Status:</span>{' '}
@@ -202,7 +198,10 @@ const Complaints = () => {
                               {complaint.status === 'pending' && (
                                 <StatusButton
                                   className="btn btn-warning"
-                                  onClick={() => (complaint.showDropdown = true)}
+                                  onClick={() => {
+                                    setEditingId(complaint._id);
+                                    setDraftStatus(complaint.status);
+                                  }}
                                 >
                                   Change Status
                                 </StatusButton>
@@ -215,19 +214,19 @@ const Complaints = () => {
                             </>
                           )}
 
-                          {complaint.showDropdown && (
+                          {editingId === complaint._id && (
                             <div>
                               <select
                                 className="form-select"
-                                value={complaint.status}
-                                onChange={(e) => (complaint.status = e.target.value)}
+                                value={draftStatus}
+                                onChange={(e) => setDraftStatus(e.target.value)}
                               >
                                 <option value="pending">Pending</option>
                                 <option value="solved">Solved</option>
                               </select>
                               <StatusButton
-                                className="btn btn-primary"
-                                onClick={() => onSubmitStatus(complaint._id, complaint.status)}
+                                className="btn btn-primary mt-2"
+                                onClick={() => onSubmitStatus(complaint._id, draftStatus)}
                               >
                                 Submit
                               </StatusButton>
@@ -243,8 +242,13 @@ const Complaints = () => {
                           <SelectAgentContainer>
                             <select
                               className="form-select"
-                              value={complaint.selectedAgent}
-                              onChange={(e) => setSelectedAgent(e.target.value)}
+                              value={selectedAgents[complaint._id] || ''}
+                              onChange={(e) =>
+                                setSelectedAgents((prev) => ({
+                                  ...prev,
+                                  [complaint._id]: e.target.value,
+                                }))
+                              }
                             >
                               <option value="">Select an Agent</option>
                               {agents.map((agent) => (
@@ -256,7 +260,11 @@ const Complaints = () => {
                             <StatusButton
                               className="btn btn-primary"
                               onClick={() =>
-                                onAssign(complaint.customer, complaint._id, selectedAgent)
+                                onAssign(
+                                  complaint.customer,
+                                  complaint._id,
+                                  selectedAgents[complaint._id]
+                                )
                               }
                             >
                               Assign
@@ -266,10 +274,7 @@ const Complaints = () => {
                         {complaint.agent !== ' ' && (
                           <StatusButton
                             className="btn btn-primary"
-                            disabled={complaint.agent !== ' '}
-                            onClick={() =>
-                              onAssign(complaint.customer, complaint._id, complaint.selectedAgent)
-                            }
+                            disabled={true}
                           >
                             Assigned to Agent
                           </StatusButton>

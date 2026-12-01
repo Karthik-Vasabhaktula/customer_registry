@@ -2,6 +2,7 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import API_BASE_URL from '../../config/api';
 
 const Container = styled.div`
   display: flex;
@@ -128,7 +129,7 @@ const Complaint = () => {
       complaintDetails:complaint,
     };
 
-    axios.post('http://localhost:5100/api/complaints', data)
+    axios.post(`${API_BASE_URL}/api/complaints`, data)
       .then((response) => {
         // Handle the response, e.g., show a success message or redirect
         setSuccessMessage('Complaint submitted successfully');
